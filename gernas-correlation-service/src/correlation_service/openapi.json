@@ -1,0 +1,1048 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GERNAS Correlation API",
+    "version": "1.0.0",
+    "description": "Remembers hand-overs to human gates (store) and tells the next execution where the previous one stopped (retrieve). Try it here: 1) retrieve with a new businessTransactionId → Found false; 2) store a hand-over for it with gate G1; 3) retrieve with gate G1 and a decidedAt → Found true, firstContinuation true; 4) the same retrieve again → firstContinuation false; 5) GET /corr/transactions/{id} shows the rows. In Azure, press Authorize and paste a token first."
+  },
+  "paths": {
+    "/corr/store": {
+      "post": {
+        "summary": "Store a hand-over, before the gate task is created",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreRequest"
+              },
+              "examples": {
+                "2 · hand-over to gate G1": {
+                  "value": {
+                    "correlationId": "c-demo-0001",
+                    "businessTransactionId": "btx-demo-0001",
+                    "aiFlowId": "flow-demo-0001",
+                    "gate": "G1",
+                    "predecessorTraceId": "T1",
+                    "predecessorSpanId": "SA1"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreResponse"
+                },
+                "example": {
+                  "correlationId": "C1",
+                  "businessTransactionId": "xyz",
+                  "aiFlowId": "flow-xyz",
+                  "gate": "G1",
+                  "predecessorTraceId": "T1",
+                  "predecessorSpanId": "SA1",
+                  "taskRef": null,
+                  "success": true
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "already stored: nothing changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreResponse"
+                },
+                "example": {
+                  "correlationId": "C1",
+                  "businessTransactionId": "xyz",
+                  "aiFlowId": "flow-xyz",
+                  "gate": "G1",
+                  "predecessorTraceId": "T1",
+                  "predecessorSpanId": "SA1",
+                  "taskRef": null,
+                  "success": true
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid field (named in message)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid",
+                  "message": "gate is required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no sign-in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "unauthenticated",
+                  "message": "sign-in required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "role missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "forbidden",
+                  "message": "role Correlation.ReadWrite required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body over 16 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "too_large",
+                  "message": "body larger than 16384 bytes"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "store unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "store_unavailable",
+                  "message": "rows: 503"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional: your own id for this call, echoed back when safe (at most 128 printable ASCII characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/corr/retrieve": {
+      "post": {
+        "summary": "Find where the previous execution stopped, when an execution starts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveRequest"
+              },
+              "examples": {
+                "1 · first execution (nothing to continue)": {
+                  "value": {
+                    "businessTransactionId": "btx-demo-0001",
+                    "currTraceId": "T1"
+                  }
+                },
+                "3 · after the decision at gate G1": {
+                  "value": {
+                    "businessTransactionId": "btx-demo-0001",
+                    "gate": "G1",
+                    "decidedAt": "2026-11-17T06:00:00Z",
+                    "currTraceId": "T2"
+                  }
+                },
+                "· a parallel path after the same decision": {
+                  "value": {
+                    "businessTransactionId": "btx-demo-0001",
+                    "gate": "G1",
+                    "decidedAt": "2026-11-17T06:00:00Z",
+                    "resumeStep": "documents",
+                    "currTraceId": "T3"
+                  }
+                },
+                "· the transaction id is unknown here: found by the AI flow": {
+                  "value": {
+                    "businessTransactionId": "btx-other-0001",
+                    "aiFlowId": "flow-demo-0001",
+                    "currTraceId": "T2"
+                  }
+                },
+                "· by the hand-over's own id": {
+                  "value": {
+                    "correlationId": "c-demo-0001",
+                    "aiFlowId": "flow-demo-0001",
+                    "currTraceId": "T2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "an answer: Found true, or Found false with a reason (ambiguous, not_stored) or none (first execution)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrieveResponse"
+                },
+                "example": {
+                  "businessTransactionId": "xyz",
+                  "gate": "G1",
+                  "decidedAt": "D1",
+                  "resumeStep": "main",
+                  "currTraceId": "T2",
+                  "aiFlowId": "flow-xyz",
+                  "correlationId": "C1",
+                  "taskRef": null,
+                  "predecessorTraceId": "T1",
+                  "predecessorSpanId": "SA1",
+                  "Found": true,
+                  "firstContinuation": true,
+                  "foundBy": "businessTransactionId+gate",
+                  "reason": null,
+                  "warning": null
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid field (named in message)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid",
+                  "message": "gate is required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no sign-in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "unauthenticated",
+                  "message": "sign-in required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "role missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "forbidden",
+                  "message": "role Correlation.ReadWrite required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body over 16 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "too_large",
+                  "message": "body larger than 16384 bytes"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "store unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "store_unavailable",
+                  "message": "rows: 503"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Which hand-overs are looked at: the one named by correlationId, in any transaction; else the businessTransactionId's; else — no transaction id, or none stored for it — the aiFlowId's (refused as ambiguous when that flow spans several transactions). foundBy says which key found it; warning says when the request's transaction id differs from the stored one.",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional: your own id for this call, echoed back when safe (at most 128 printable ASCII characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/corr/transactions/{businessTransactionId}": {
+      "get": {
+        "summary": "The rows of one transaction (testing and support)",
+        "parameters": [
+          {
+            "name": "businessTransactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "xyz"
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional: your own id for this call, echoed back when safe (at most 128 printable ASCII characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "rows, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Row"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no sign-in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "unauthenticated",
+                  "message": "sign-in required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "role missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "forbidden",
+                  "message": "role Correlation.ReadWrite required"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "store unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "store_unavailable",
+                  "message": "rows: 503"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "summary": "Liveness (no store call)",
+        "responses": {
+          "200": {
+            "description": "alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional: your own id for this call, echoed back when safe (at most 128 printable ASCII characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "Readiness (store reachable)",
+        "responses": {
+          "200": {
+            "description": "ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "status": "ready"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "store unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "store_unavailable",
+                  "message": "rows: 503"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional: your own id for this call, echoed back when safe (at most 128 printable ASCII characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "This description",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional: your own id for this call, echoed back when safe (at most 128 printable ASCII characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/docs": {
+      "get": {
+        "summary": "Swagger UI",
+        "responses": {
+          "200": {
+            "description": "HTML page",
+            "headers": {
+              "X-Request-Id": {
+                "description": "The caller's own X-Request-Id when it is at most 128 printable ASCII characters, otherwise a new UUID; the same id is in the service's log line.",
+                "schema": {
+                  "type": "string",
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional: your own id for this call, echoed back when safe (at most 128 printable ASCII characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StoreRequest": {
+        "type": "object",
+        "required": [
+          "correlationId",
+          "businessTransactionId",
+          "gate",
+          "predecessorTraceId",
+          "predecessorSpanId"
+        ],
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The hand-over's own id (the SDK creates it). The same id stored twice changes nothing."
+          },
+          "businessTransactionId": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The business transaction, pseudonymised by the SDK (e.g. the loan). All hand-overs of one transaction share it."
+          },
+          "gate": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The human gate, e.g. G1 (credit approval). Each gate's callback route knows its own gate."
+          },
+          "predecessorTraceId": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The trace that stopped at the gate."
+          },
+          "predecessorSpanId": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The span that stopped at the gate (the hand-over span)."
+          },
+          "aiFlowId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Optional: GERNAS OS's AI flow id, when it issues one."
+          },
+          "taskRef": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Optional: the gate system's own task reference, if it returns one."
+          }
+        }
+      },
+      "StoreResponse": {
+        "type": "object",
+        "description": "The request, echoed, with success.",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RetrieveRequest": {
+        "type": "object",
+        "required": [
+          "currTraceId"
+        ],
+        "description": "One of correlationId, businessTransactionId or aiFlowId is needed. Looked up in that order: the hand-over named by correlationId (any transaction); the transaction's hand-overs; the AI flow's, when the transaction id is missing or has none stored.",
+        "properties": {
+          "businessTransactionId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The business transaction, pseudonymised by the SDK (e.g. the loan). All hand-overs of one transaction share it."
+          },
+          "aiFlowId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Optional: GERNAS OS's AI flow id, when it issues one."
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The hand-over's own id (the SDK creates it). The same id stored twice changes nothing."
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The human gate, e.g. G1 (credit approval). Each gate's callback route knows its own gate."
+          },
+          "currTraceId": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The trace of the execution that is starting now."
+          },
+          "resumeStep": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Which path continues (default main); parallel paths after one decision use different values."
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "When the person decided, as the gate system reports it; a resend carries the same value."
+          },
+          "taskRef": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Optional: the gate system's own task reference, if it returns one."
+          }
+        }
+      },
+      "RetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "businessTransactionId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The business transaction, pseudonymised by the SDK (e.g. the loan). All hand-overs of one transaction share it."
+          },
+          "aiFlowId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Optional: GERNAS OS's AI flow id, when it issues one."
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The hand-over's own id (the SDK creates it). The same id stored twice changes nothing."
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The human gate, e.g. G1 (credit approval). Each gate's callback route knows its own gate."
+          },
+          "currTraceId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The trace of the execution that is starting now."
+          },
+          "resumeStep": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Which path continues (default main); parallel paths after one decision use different values."
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "When the person decided, as the gate system reports it; a resend carries the same value."
+          },
+          "taskRef": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "Optional: the gate system's own task reference, if it returns one."
+          },
+          "predecessorTraceId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The trace that stopped at the gate."
+          },
+          "predecessorSpanId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 256,
+            "description": "The span that stopped at the gate (the hand-over span)."
+          },
+          "Found": {
+            "type": "boolean",
+            "description": "true: continue from predecessorTraceId / predecessorSpanId (a span link)."
+          },
+          "firstContinuation": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "true for the first execution to continue this hand-over on this resumeStep; false for a repeat."
+          },
+          "foundBy": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "correlationId",
+              "taskRef",
+              "decidedAt",
+              "businessTransactionId",
+              "businessTransactionId+gate",
+              null
+            ],
+            "description": "Which rule found it."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "ambiguous",
+              "not_stored",
+              null
+            ],
+            "description": "Why nothing was found: ambiguous = several open hand-overs and no gate; not_stored = a new decision whose hand-over is not stored yet; null = a first execution."
+          },
+          "warning": {
+            "type": "string",
+            "nullable": true,
+            "description": "An id that was given but not found (the rules carried on)."
+          }
+        }
+      },
+      "Row": {
+        "type": "object",
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "resumeStep": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessTransactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiFlowId": {
+            "type": "string",
+            "nullable": true
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "predecessorTraceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "predecessorSpanId": {
+            "type": "string",
+            "nullable": true
+          },
+          "taskRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "storedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "resumedByTraceId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "In Azure: an Entra token for api://gernas-correlation with the role Correlation.ReadWrite (App Service Authentication checks it). Locally (CS_AUTH_MODE=none): leave empty."
+      }
+    }
+  }
+}

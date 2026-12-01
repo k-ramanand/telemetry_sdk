@@ -1,0 +1,2640 @@
+{
+ "about": "Acceptance cases of GERNAS_Correlation_Simple_Flow: every walkthrough, replayed call by call. Each scenario starts from an empty store; run its calls in order and compare every expected field.",
+ "cases": [
+  {
+   "case": "A1",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T1",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": false,
+        "firstContinuation": null,
+        "correlationId": null,
+        "aiFlowId": "flow-xyz",
+        "gate": null,
+        "predecessorTraceId": null,
+        "predecessorSpanId": null,
+        "foundBy": null,
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G2",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A2",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T1",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": false,
+        "firstContinuation": null,
+        "correlationId": null,
+        "aiFlowId": "flow-xyz",
+        "gate": null,
+        "predecessorTraceId": null,
+        "predecessorSpanId": null,
+        "foundBy": null,
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A3",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A4",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2r",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A5",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T2r",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A6",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2r",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    },
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2r",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A7",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    },
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A8",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2b",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "A10",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": false,
+        "firstContinuation": null,
+        "correlationId": null,
+        "aiFlowId": null,
+        "gate": "G1",
+        "predecessorTraceId": null,
+        "predecessorSpanId": null,
+        "foundBy": null,
+        "reason": "not_stored",
+        "warning": null
+       }
+      }
+     ]
+    },
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    },
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "P1",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C3",
+        "gate": "G2b",
+        "predecessorTraceId": "T3",
+        "predecessorSpanId": "SA3"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G2a",
+        "currTraceId": "T4",
+        "resumeStep": "join",
+        "decidedAt": "D5"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G2b",
+        "currTraceId": "T4",
+        "resumeStep": "join",
+        "decidedAt": "D5"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C3",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2b",
+        "predecessorTraceId": "T3",
+        "predecessorSpanId": "SA3",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3r",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "P3",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3b",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C3",
+        "gate": "G2b",
+        "predecessorTraceId": "T3",
+        "predecessorSpanId": "SA3"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T4",
+        "resumeStep": "join",
+        "decidedAt": "D5"
+       },
+       "expect": {
+        "Found": false,
+        "firstContinuation": null,
+        "correlationId": null,
+        "aiFlowId": null,
+        "gate": null,
+        "predecessorTraceId": null,
+        "predecessorSpanId": null,
+        "foundBy": null,
+        "reason": "ambiguous",
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "P5",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "P6",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "P7",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1b",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": false,
+        "firstContinuation": null,
+        "correlationId": null,
+        "aiFlowId": null,
+        "gate": null,
+        "predecessorTraceId": null,
+        "predecessorSpanId": null,
+        "foundBy": null,
+        "reason": "ambiguous",
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1b",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1b",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "B1",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T1",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": false,
+        "firstContinuation": null,
+        "correlationId": null,
+        "aiFlowId": "flow-xyz",
+        "gate": null,
+        "predecessorTraceId": null,
+        "predecessorSpanId": null,
+        "foundBy": null,
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1",
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "taskRef",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "taskRef": "APPIAN-TASK-55340"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G2",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2",
+        "taskRef": "APPIAN-TASK-55340"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "taskRef",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "B2",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": null,
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "taskRef",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "taskRef": "APPIAN-TASK-55103"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2r",
+        "resumeStep": "main",
+        "decidedAt": null,
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "taskRef",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "B3",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1",
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "taskRef",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1",
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "taskRef",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "taskRef": "APPIAN-TASK-56001"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C3",
+        "gate": "G2b",
+        "predecessorTraceId": "T3",
+        "predecessorSpanId": "SA3",
+        "taskRef": "APPIAN-TASK-56002"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T4",
+        "resumeStep": "join",
+        "decidedAt": "D5",
+        "taskRef": "APPIAN-TASK-56002"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C3",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2b",
+        "predecessorTraceId": "T3",
+        "predecessorSpanId": "SA3",
+        "foundBy": "taskRef",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "B4",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": "C2",
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "correlationId",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "B5",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "taskRef": "APPIAN-TASK-55102"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1",
+        "taskRef": "APPIAN-TASK-99999"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": "taskRef not found"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "CI1",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": null,
+        "gate": null,
+        "currTraceId": "T1",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": false,
+        "firstContinuation": null,
+        "correlationId": null,
+        "aiFlowId": "flow-xyz",
+        "gate": null,
+        "predecessorTraceId": null,
+        "predecessorSpanId": null,
+        "foundBy": null,
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": "C1",
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "correlationId",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": "C2",
+        "gate": "G2",
+        "currTraceId": "T3",
+        "resumeStep": "main",
+        "decidedAt": "D2"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "correlationId",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "CI2",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": "C1",
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "correlationId",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G1",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": "C1",
+        "gate": "G1",
+        "currTraceId": "T2r",
+        "resumeStep": "main",
+        "decidedAt": null
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": false,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "correlationId",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "CI3",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "verification",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": null,
+        "gate": "G1",
+        "currTraceId": "T3",
+        "resumeStep": "fraud-check",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "decidedAt",
+        "reason": null,
+        "warning": null
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C2",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C3",
+        "gate": "G2b",
+        "predecessorTraceId": "T3",
+        "predecessorSpanId": "SA3"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": "C2",
+        "gate": null,
+        "currTraceId": "T4",
+        "resumeStep": "join",
+        "decidedAt": "D5"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C2",
+        "aiFlowId": "flow-xyz",
+        "gate": "G2a",
+        "predecessorTraceId": "T2",
+        "predecessorSpanId": "SA2",
+        "foundBy": "correlationId",
+        "reason": null,
+        "warning": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "CI4",
+   "scenarios": [
+    {
+     "calls": [
+      {
+       "op": "store",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": "flow-xyz",
+        "correlationId": "C1",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1"
+       },
+       "expect": {
+        "success": true
+       }
+      },
+      {
+       "op": "retrieve",
+       "payload": {
+        "businessTransactionId": "xyz",
+        "aiFlowId": null,
+        "correlationId": "C4",
+        "gate": "G1",
+        "currTraceId": "T2",
+        "resumeStep": "main",
+        "decidedAt": "D1"
+       },
+       "expect": {
+        "Found": true,
+        "firstContinuation": true,
+        "correlationId": "C1",
+        "aiFlowId": "flow-xyz",
+        "gate": "G1",
+        "predecessorTraceId": "T1",
+        "predecessorSpanId": "SA1",
+        "foundBy": "businessTransactionId+gate",
+        "reason": null,
+        "warning": "correlationId not found"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

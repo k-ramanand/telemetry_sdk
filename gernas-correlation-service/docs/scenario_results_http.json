@@ -1,0 +1,2710 @@
+{
+ "target": "http://127.0.0.1:8096",
+ "scenarios": [
+  {
+   "id": "S1",
+   "title": "First execution \u2014 nothing stored",
+   "why": "A flow runs for the first time. No earlier trace exists.",
+   "how": "Retrieve finds no rows and answers Found=false. The caller starts a new trace with no link. Nothing is written.",
+   "rule": "6",
+   "steps": [
+    {
+     "label": "Retrieve before any store",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s1",
+      "currTraceId": "T1",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s1",
+      "aiFlowId": null,
+      "correlationId": null,
+      "gate": null,
+      "currTraceId": "T1",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": null,
+      "predecessorSpanId": null,
+      "Found": false,
+      "firstContinuation": null,
+      "foundBy": null,
+      "reason": null,
+      "warning": null
+     },
+     "db_after": []
+    }
+   ],
+   "checks": [
+    {
+     "what": "Found is false",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "no predecessor returned",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "database still empty",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [],
+   "passed": true
+  },
+  {
+   "id": "S2",
+   "title": "Normal hand-over across a human approval",
+   "why": "Trace A stops at a gate. A person decides. Trace B starts afterwards.",
+   "how": "Store writes an open row before the task is created. Retrieve finds it by transaction + gate, claims it (open -> resumed) and returns Trace A's id and span.",
+   "rule": "2/3",
+   "steps": [
+    {
+     "label": "Trace A stores the hand-over",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s2",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "aiFlowId": "flow-1"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s2",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "aiFlowId": "flow-1",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Trace B retrieves after the decision",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s2",
+      "currTraceId": "TB",
+      "gate": "G1",
+      "decidedAt": "2026-01-01T10:00:00Z",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s2",
+      "aiFlowId": "flow-1",
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": "2026-01-01T10:00:00Z",
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "2026-01-01T10:00:00Z",
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "store answers 201 and success",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "one open row written",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "Found with Trace A's ids",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "firstContinuation is true",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "foundBy is businessTransactionId+gate",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "row is now resumed by TB with the decision time",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": "2026-01-01T10:00:00Z",
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S3",
+   "title": "Retrieve without a gate (one open hand-over)",
+   "why": "The caller does not know the gate.",
+   "how": "Exactly one hand-over is open, so it is chosen. foundBy shows only businessTransactionId.",
+   "rule": "3",
+   "steps": [
+    {
+     "label": "Store",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s3",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s3",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve with no gate and no decision time",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s3",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s3",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "Found, one open hand-over chosen",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "foundBy is businessTransactionId",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S4",
+   "title": "Exact match by correlation id",
+   "why": "The gate returned the hand-over id, so the caller is sure which one it wants.",
+   "how": "An exact id wins over every other rule.",
+   "rule": "1",
+   "steps": [
+    {
+     "label": "Store G1",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s4",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s4",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Store G2 (a second open hand-over)",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s4",
+      "correlationId": "C2",
+      "gate": "G2",
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s4",
+      "correlationId": "C2",
+      "gate": "G2",
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": null,
+       "gate": "G2",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve asking for C2",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s4",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main",
+      "correlationId": "C2"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s4",
+      "aiFlowId": null,
+      "correlationId": "C2",
+      "gate": "G2",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "correlationId",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": "main",
+       "gate": "G2",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "C2 returned",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "foundBy is correlationId",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": null,
+     "gate": "G1",
+     "status": "open",
+     "decidedAt": null,
+     "resumedByTraceId": null
+    },
+    {
+     "correlationId": "C2",
+     "resumeStep": "main",
+     "gate": "G2",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S5",
+   "title": "Exact match by task reference",
+   "why": "The gate system's own task id is known.",
+   "how": "taskRef is the second exact id (after correlationId).",
+   "rule": "1",
+   "steps": [
+    {
+     "label": "Store with task reference",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s5",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "taskRef": "TASK-77"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s5",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "taskRef": "TASK-77",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Store another, no task reference",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s5",
+      "correlationId": "C2",
+      "gate": "G1",
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s5",
+      "correlationId": "C2",
+      "gate": "G1",
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve by taskRef",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s5",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main",
+      "taskRef": "TASK-77"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s5",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": "TASK-77",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "taskRef",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "C1 returned by taskRef",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    },
+    {
+     "correlationId": "C2",
+     "resumeStep": null,
+     "gate": "G1",
+     "status": "open",
+     "decidedAt": null,
+     "resumedByTraceId": null
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S6",
+   "title": "Duplicate store request",
+   "why": "The caller retries a store (timeout, double click).",
+   "how": "The same correlationId is never written twice: 200, created=false, the stored row is untouched.",
+   "rule": "-",
+   "steps": [
+    {
+     "label": "First store",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s6",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s6",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Same store again, with different trace ids",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s6",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "OTHER",
+      "predecessorSpanId": "OTHER"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s6",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "OTHER",
+      "predecessorSpanId": "OTHER",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve returns the ORIGINAL trace id",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s6",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s6",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "second store answers 200",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "rows unchanged (still one, original)",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "original predecessor kept",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S7",
+   "title": "Duplicate decision (same decision time sent twice)",
+   "why": "The approval event is delivered twice.",
+   "how": "The decision time matches a row, so it is recognised as a repeat: firstContinuation=false, nothing changes. The caller must not continue the work twice.",
+   "rule": "2",
+   "steps": [
+    {
+     "label": "Store",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s7",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s7",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "First delivery",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s7",
+      "currTraceId": "TB",
+      "gate": "G1",
+      "decidedAt": "D1",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s7",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": "D1",
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      }
+     ]
+    },
+    {
+     "label": "Second delivery of the same decision",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s7",
+      "currTraceId": "TB2",
+      "gate": "G1",
+      "decidedAt": "D1",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s7",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB2",
+      "resumeStep": "main",
+      "decidedAt": "D1",
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": false,
+      "foundBy": "decidedAt",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "first delivery is the first continuation",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "second delivery is NOT",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "both give the same predecessor",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "still one row, resumed by the first trace",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": "D1",
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S8",
+   "title": "Retry of the same resume step",
+   "why": "Trace B's SDK retries retrieve after a timeout (no decision time sent).",
+   "how": "The resume step already has a row, so the answer is a repeat (firstContinuation=false) and nothing is written.",
+   "rule": "5",
+   "steps": [
+    {
+     "label": "Store",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s8",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s8",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s8",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s8",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    },
+    {
+     "label": "Retry",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s8",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s8",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": false,
+      "foundBy": "businessTransactionId",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "first is true, retry is false",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "one row only",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S9",
+   "title": "Parallel paths after one decision",
+   "why": "One approval starts two branches that each need the link.",
+   "how": "Each resume step claims its own row. The first claims the stored row; the next adds a row (id <correlationId>:<step>) with the same predecessor, so each branch gets its own link.",
+   "rule": "2",
+   "steps": [
+    {
+     "label": "Store",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s9",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s9",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Branch 'main'",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s9",
+      "currTraceId": "TB",
+      "gate": "G1",
+      "decidedAt": "D1",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s9",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": "D1",
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      }
+     ]
+    },
+    {
+     "label": "Branch 'audit'",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s9",
+      "currTraceId": "TC",
+      "gate": "G1",
+      "decidedAt": "D1",
+      "resumeStep": "audit"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s9",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TC",
+      "resumeStep": "audit",
+      "decidedAt": "D1",
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "decidedAt",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C1",
+       "resumeStep": "audit",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TC"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "both branches are first continuations",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "both link to Trace A",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "second found by decidedAt",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "two rows: main and audit, both resumed",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": "D1",
+     "resumedByTraceId": "TB"
+    },
+    {
+     "correlationId": "C1",
+     "resumeStep": "audit",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": "D1",
+     "resumedByTraceId": "TC"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S10",
+   "title": "Two open gates and no gate given",
+   "why": "Two approvals are waiting in the same transaction; the caller does not say which.",
+   "how": "The service does not guess. It answers Found=false, reason=ambiguous and changes nothing. With the gate it resolves.",
+   "rule": "4",
+   "steps": [
+    {
+     "label": "Store G1",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s10",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s10",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Store G2",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s10",
+      "correlationId": "C2",
+      "gate": "G2",
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s10",
+      "correlationId": "C2",
+      "gate": "G2",
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": null,
+       "gate": "G2",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve without gate",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s10",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s10",
+      "aiFlowId": null,
+      "correlationId": null,
+      "gate": null,
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": null,
+      "predecessorSpanId": null,
+      "Found": false,
+      "firstContinuation": null,
+      "foundBy": null,
+      "reason": "ambiguous",
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": null,
+       "gate": "G2",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve again, now with gate G2",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s10",
+      "currTraceId": "TB",
+      "gate": "G2",
+      "decidedAt": null,
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s10",
+      "aiFlowId": null,
+      "correlationId": "C2",
+      "gate": "G2",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA2",
+      "predecessorSpanId": "SA2",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": "main",
+       "gate": "G2",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "ambiguous, no link",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "both rows still open",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "G2's hand-over returned",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": null,
+     "gate": "G1",
+     "status": "open",
+     "decidedAt": null,
+     "resumedByTraceId": null
+    },
+    {
+     "correlationId": "C2",
+     "resumeStep": "main",
+     "gate": "G2",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S11",
+   "title": "A new decision whose hand-over is not stored yet",
+   "why": "A second approval arrives before its store call has landed.",
+   "how": "No row is open and the stored decision time differs, so the service refuses to reuse the old hand-over: Found=false, reason=not_stored. The caller can wait and retry.",
+   "rule": "5",
+   "steps": [
+    {
+     "label": "Store",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s11",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s11",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Decision D1 resumes it",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s11",
+      "currTraceId": "TB",
+      "gate": "G1",
+      "decidedAt": "D1",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s11",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": "D1",
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      }
+     ]
+    },
+    {
+     "label": "Decision D2 arrives, nothing stored for it",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s11",
+      "currTraceId": "TC",
+      "gate": "G1",
+      "decidedAt": "D2",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s11",
+      "aiFlowId": null,
+      "correlationId": null,
+      "gate": "G1",
+      "currTraceId": "TC",
+      "resumeStep": "main",
+      "decidedAt": "D2",
+      "taskRef": null,
+      "predecessorTraceId": null,
+      "predecessorSpanId": null,
+      "Found": false,
+      "firstContinuation": null,
+      "foundBy": null,
+      "reason": "not_stored",
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      }
+     ]
+    },
+    {
+     "label": "The second hand-over is stored late",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s11",
+      "correlationId": "C2",
+      "gate": "G1",
+      "predecessorTraceId": "TB",
+      "predecessorSpanId": "SB"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s11",
+      "correlationId": "C2",
+      "gate": "G1",
+      "predecessorTraceId": "TB",
+      "predecessorSpanId": "SB",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retry decision D2",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s11",
+      "currTraceId": "TC",
+      "gate": "G1",
+      "decidedAt": "D2",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s11",
+      "aiFlowId": null,
+      "correlationId": "C2",
+      "gate": "G1",
+      "currTraceId": "TC",
+      "resumeStep": "main",
+      "decidedAt": "D2",
+      "taskRef": null,
+      "predecessorTraceId": "TB",
+      "predecessorSpanId": "SB",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D2",
+       "resumedByTraceId": "TC"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "not_stored, no link",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "no row added",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "now found, linked to Trace B",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": "D1",
+     "resumedByTraceId": "TB"
+    },
+    {
+     "correlationId": "C2",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": "D2",
+     "resumedByTraceId": "TC"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S12",
+   "title": "Unknown correlation id supplied",
+   "why": "The caller sends an id the service has never seen.",
+   "how": "A warning is returned and the normal rules still run, so a good link is not lost to a bad id.",
+   "rule": "1 then 3",
+   "steps": [
+    {
+     "label": "Store",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s12",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s12",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve with correlationId NOPE",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s12",
+      "currTraceId": "TB",
+      "gate": null,
+      "decidedAt": null,
+      "resumeStep": "main",
+      "correlationId": "NOPE"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s12",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId",
+      "reason": null,
+      "warning": "correlationId not found"
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "warning says correlationId not found",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "still found by the open hand-over",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S13",
+   "title": "Loop: later hand-overs in the same transaction",
+   "why": "A journey passes several gates (G1, then G2).",
+   "how": "Each gate has its own hand-over. Retrieve with the gate picks the right one; the earlier one stays resumed.",
+   "rule": "3",
+   "steps": [
+    {
+     "label": "Store G1",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s13",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "T1",
+      "predecessorSpanId": "S1"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s13",
+      "correlationId": "C1",
+      "gate": "G1",
+      "predecessorTraceId": "T1",
+      "predecessorSpanId": "S1",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Resume after G1",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s13",
+      "currTraceId": "T2",
+      "gate": "G1",
+      "decidedAt": "D1",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s13",
+      "aiFlowId": null,
+      "correlationId": "C1",
+      "gate": "G1",
+      "currTraceId": "T2",
+      "resumeStep": "main",
+      "decidedAt": "D1",
+      "taskRef": null,
+      "predecessorTraceId": "T1",
+      "predecessorSpanId": "S1",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "T2"
+      }
+     ]
+    },
+    {
+     "label": "Store G2 (from Trace T2)",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s13",
+      "correlationId": "C2",
+      "gate": "G2",
+      "predecessorTraceId": "T2",
+      "predecessorSpanId": "S2"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s13",
+      "correlationId": "C2",
+      "gate": "G2",
+      "predecessorTraceId": "T2",
+      "predecessorSpanId": "S2",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "T2"
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": null,
+       "gate": "G2",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Resume after G2",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s13",
+      "currTraceId": "T3",
+      "gate": "G2",
+      "decidedAt": "D2",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s13",
+      "aiFlowId": null,
+      "correlationId": "C2",
+      "gate": "G2",
+      "currTraceId": "T3",
+      "resumeStep": "main",
+      "decidedAt": "D2",
+      "taskRef": null,
+      "predecessorTraceId": "T2",
+      "predecessorSpanId": "S2",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C1",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "D1",
+       "resumedByTraceId": "T2"
+      },
+      {
+       "correlationId": "C2",
+       "resumeStep": "main",
+       "gate": "G2",
+       "status": "resumed",
+       "decidedAt": "D2",
+       "resumedByTraceId": "T3"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "T3 links to T2, not T1",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "chain T1 -> T2 -> T3 in the rows",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C1",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": "D1",
+     "resumedByTraceId": "T2"
+    },
+    {
+     "correlationId": "C2",
+     "resumeStep": "main",
+     "gate": "G2",
+     "status": "resumed",
+     "decidedAt": "D2",
+     "resumedByTraceId": "T3"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S14",
+   "title": "Bad requests",
+   "why": "The caller sends something wrong.",
+   "how": "400 with the field named. No row is written. The body is never logged.",
+   "rule": "-",
+   "steps": [
+    {
+     "label": "Retrieve without currTraceId",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s14"
+     },
+     "status": 400,
+     "response": {
+      "error": "invalid",
+      "message": "currTraceId is required"
+     }
+    },
+    {
+     "label": "Store without gate",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s14",
+      "correlationId": "C",
+      "predecessorTraceId": "T",
+      "predecessorSpanId": "S"
+     },
+     "status": 400,
+     "response": {
+      "error": "invalid",
+      "message": "gate is required"
+     }
+    },
+    {
+     "label": "Body that is not JSON",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": null,
+     "status": 400,
+     "response": {
+      "error": "invalid",
+      "message": "the body must be JSON"
+     }
+    },
+    {
+     "label": "Body that is a list",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": null,
+     "status": 400,
+     "response": {
+      "error": "invalid",
+      "message": "the body must be a JSON object"
+     }
+    },
+    {
+     "label": "Body over 16 KB",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": null,
+     "status": 413,
+     "response": {
+      "error": "too_large",
+      "message": "body larger than 16384 bytes"
+     }
+    },
+    {
+     "label": "Unknown route",
+     "method": "GET",
+     "path": "/corr/nothing",
+     "request": null,
+     "status": 404,
+     "response": {
+      "error": "not_found",
+      "message": "no route GET /corr/nothing"
+     }
+    }
+   ],
+   "checks": [
+    {
+     "what": "400 'currTraceId is required'",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "400 'gate is required'",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "400 'must be JSON'",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "400 'must be a JSON object'",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "413 too_large",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "404 not_found",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "nothing was written",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [],
+   "passed": true
+  },
+  {
+   "id": "S15",
+   "title": "Health, readiness and documentation",
+   "why": "Platform probes and developers.",
+   "how": "/healthz is always 200; /readyz checks the store; /openapi.json and /docs serve the contract and Swagger.",
+   "rule": "-",
+   "steps": [
+    {
+     "label": "GET /healthz",
+     "method": "GET",
+     "path": "/healthz",
+     "request": null,
+     "status": 200,
+     "response": {
+      "status": "ok"
+     }
+    },
+    {
+     "label": "GET /readyz",
+     "method": "GET",
+     "path": "/readyz",
+     "request": null,
+     "status": 200,
+     "response": {
+      "status": "ready"
+     }
+    },
+    {
+     "label": "GET /openapi.json (summary)",
+     "method": "GET",
+     "path": "/openapi.json",
+     "request": null,
+     "status": 200,
+     "response": {
+      "paths": [
+       "/corr/retrieve",
+       "/corr/store",
+       "/corr/transactions/{businessTransactionId}",
+       "/docs",
+       "/healthz",
+       "/openapi.json",
+       "/readyz"
+      ]
+     }
+    }
+   ],
+   "checks": [
+    {
+     "what": "healthz 200",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "readyz 200",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "contract lists all 3 business paths",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [],
+   "passed": true
+  },
+  {
+   "id": "S19",
+   "title": "Fallback lookups: aiFlowId and correlationId",
+   "why": "The caller has no transaction id, or sends one that is not in the database.",
+   "how": "A correlationId that is stored finds its hand-over first, in whatever transaction it is (a warning names the stored one if the request's transaction id differs). Otherwise the rows are read by businessTransactionId; if it is missing or has no rows, by aiFlowId, with a warning naming the stored transaction. One of the three ids is enough.",
+   "rule": "0 (rows read)",
+   "steps": [
+    {
+     "label": "Store, with an AI flow id",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s19",
+      "correlationId": "C19",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "aiFlowId": "flow-s19"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s19",
+      "correlationId": "C19",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "aiFlowId": "flow-s19",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C19",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Retrieve with a transaction id that does not exist, plus the aiFlowId",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-unknown",
+      "aiFlowId": "flow-s19",
+      "currTraceId": "TB",
+      "resumeStep": "main"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-unknown",
+      "aiFlowId": "flow-s19",
+      "correlationId": "C19",
+      "gate": "G1",
+      "currTraceId": "TB",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "aiFlowId",
+      "reason": null,
+      "warning": "no hand-over stored for businessTransactionId btx-unknown; found by aiFlowId (stored: btx-s19)"
+     },
+     "db_after": [
+      {
+       "correlationId": "C19",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      }
+     ]
+    },
+    {
+     "label": "Retrieve with only the aiFlowId (other resume step)",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "aiFlowId": "flow-s19",
+      "currTraceId": "TC",
+      "resumeStep": "audit"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": null,
+      "aiFlowId": "flow-s19",
+      "correlationId": "C19",
+      "gate": "G1",
+      "currTraceId": "TC",
+      "resumeStep": "audit",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "aiFlowId",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C19",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C19",
+       "resumeStep": "audit",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TC"
+      }
+     ]
+    },
+    {
+     "label": "Retrieve with only the correlationId",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "correlationId": "C19",
+      "currTraceId": "TD",
+      "resumeStep": "third"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": null,
+      "aiFlowId": "flow-s19",
+      "correlationId": "C19",
+      "gate": "G1",
+      "currTraceId": "TD",
+      "resumeStep": "third",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "correlationId",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C19",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C19",
+       "resumeStep": "audit",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TC"
+      },
+      {
+       "correlationId": "C19",
+       "resumeStep": "third",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TD"
+      }
+     ]
+    },
+    {
+     "label": "Retrieve with a wrong transaction id but the right correlationId",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-wrong",
+      "correlationId": "C19",
+      "currTraceId": "TD",
+      "resumeStep": "third"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-wrong",
+      "aiFlowId": "flow-s19",
+      "correlationId": "C19",
+      "gate": "G1",
+      "currTraceId": "TD",
+      "resumeStep": "third",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "Found": true,
+      "firstContinuation": false,
+      "foundBy": "correlationId",
+      "reason": null,
+      "warning": "businessTransactionId differs from the stored one (btx-s19); found by correlationId"
+     },
+     "db_after": [
+      {
+       "correlationId": "C19",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C19",
+       "resumeStep": "audit",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TC"
+      },
+      {
+       "correlationId": "C19",
+       "resumeStep": "third",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TD"
+      }
+     ]
+    },
+    {
+     "label": "Retrieve with three unknown ids",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "x",
+      "aiFlowId": "y",
+      "correlationId": "z",
+      "currTraceId": "TE"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "x",
+      "aiFlowId": "y",
+      "correlationId": "z",
+      "gate": null,
+      "currTraceId": "TE",
+      "resumeStep": "main",
+      "decidedAt": null,
+      "taskRef": null,
+      "predecessorTraceId": null,
+      "predecessorSpanId": null,
+      "Found": false,
+      "firstContinuation": null,
+      "foundBy": null,
+      "reason": null,
+      "warning": "correlationId not found"
+     },
+     "db_after": [
+      {
+       "correlationId": "C19",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TB"
+      },
+      {
+       "correlationId": "C19",
+       "resumeStep": "audit",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TC"
+      },
+      {
+       "correlationId": "C19",
+       "resumeStep": "third",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": null,
+       "resumedByTraceId": "TD"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "found through aiFlowId",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "foundBy says aiFlowId",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "a warning names the stored transaction",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "first continuation, row claimed",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "found with the aiFlowId alone",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "found with the correlationId alone, foundBy correlationId",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "still found; repeat of the same step",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "a warning says the transaction id differs",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "not found: a first execution (with a warning)",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "three resumed rows: main, audit, third",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C19",
+     "resumeStep": "main",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TB"
+    },
+    {
+     "correlationId": "C19",
+     "resumeStep": "audit",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TC"
+    },
+    {
+     "correlationId": "C19",
+     "resumeStep": "third",
+     "gate": "G1",
+     "status": "resumed",
+     "decidedAt": null,
+     "resumedByTraceId": "TD"
+    }
+   ],
+   "passed": true
+  },
+  {
+   "id": "S20",
+   "title": "One AI flow id shared by several cases",
+   "why": "An AI flow id is reused across business transactions, and the caller sends only the AI flow.",
+   "how": "An AI flow id is trusted only when it names one case. When its hand-overs belong to several transactions the answer is not found, reason ambiguous, with a warning asking for the businessTransactionId \u2014 never a link to a case picked by chance, even when only one of the cases still has an open hand-over.",
+   "rule": "lookup 3",
+   "steps": [
+    {
+     "label": "Case A stores its hand-over at G1",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s20-a",
+      "correlationId": "C20A",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "aiFlowId": "flow-s20"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s20-a",
+      "correlationId": "C20A",
+      "gate": "G1",
+      "predecessorTraceId": "TA",
+      "predecessorSpanId": "SA",
+      "aiFlowId": "flow-s20",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C20A",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Case B stores its hand-over at G1",
+     "method": "POST",
+     "path": "/corr/store",
+     "request": {
+      "businessTransactionId": "btx-s20-b",
+      "correlationId": "C20B",
+      "gate": "G1",
+      "predecessorTraceId": "TB",
+      "predecessorSpanId": "SB",
+      "aiFlowId": "flow-s20"
+     },
+     "status": 201,
+     "response": {
+      "businessTransactionId": "btx-s20-b",
+      "correlationId": "C20B",
+      "gate": "G1",
+      "predecessorTraceId": "TB",
+      "predecessorSpanId": "SB",
+      "aiFlowId": "flow-s20",
+      "success": true
+     },
+     "db_after": [
+      {
+       "correlationId": "C20B",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    },
+    {
+     "label": "Case B continues (with its transaction id)",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "businessTransactionId": "btx-s20-b",
+      "gate": "G1",
+      "decidedAt": "2026-11-17T06:12:30Z",
+      "currTraceId": "TB2"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": "btx-s20-b",
+      "aiFlowId": "flow-s20",
+      "correlationId": "C20B",
+      "gate": "G1",
+      "currTraceId": "TB2",
+      "resumeStep": "main",
+      "decidedAt": "2026-11-17T06:12:30Z",
+      "taskRef": null,
+      "predecessorTraceId": "TB",
+      "predecessorSpanId": "SB",
+      "Found": true,
+      "firstContinuation": true,
+      "foundBy": "businessTransactionId+gate",
+      "reason": null,
+      "warning": null
+     },
+     "db_after": [
+      {
+       "correlationId": "C20B",
+       "resumeStep": "main",
+       "gate": "G1",
+       "status": "resumed",
+       "decidedAt": "2026-11-17T06:12:30Z",
+       "resumedByTraceId": "TB2"
+      }
+     ]
+    },
+    {
+     "label": "A caller sends only the shared AI flow id (case A's hand-over is the only one open)",
+     "method": "POST",
+     "path": "/corr/retrieve",
+     "request": {
+      "aiFlowId": "flow-s20",
+      "gate": "G1",
+      "decidedAt": "2026-11-18T08:00:00Z",
+      "currTraceId": "TX"
+     },
+     "status": 200,
+     "response": {
+      "businessTransactionId": null,
+      "aiFlowId": "flow-s20",
+      "correlationId": null,
+      "gate": "G1",
+      "currTraceId": "TX",
+      "resumeStep": "main",
+      "decidedAt": "2026-11-18T08:00:00Z",
+      "taskRef": null,
+      "predecessorTraceId": null,
+      "predecessorSpanId": null,
+      "Found": false,
+      "firstContinuation": null,
+      "foundBy": null,
+      "reason": "ambiguous",
+      "warning": "aiFlowId matches hand-overs of several business transactions; give the businessTransactionId"
+     },
+     "db_after": [
+      {
+       "correlationId": "C20A",
+       "resumeStep": null,
+       "gate": "G1",
+       "status": "open",
+       "decidedAt": null,
+       "resumedByTraceId": null
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "what": "case B resumed by its own transaction id",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "not found, reason ambiguous",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "a warning asks for the businessTransactionId",
+     "ok": true,
+     "got": null
+    },
+    {
+     "what": "case A's hand-over is untouched (still open)",
+     "ok": true,
+     "got": null
+    }
+   ],
+   "db_final": [
+    {
+     "correlationId": "C20A",
+     "resumeStep": null,
+     "gate": "G1",
+     "status": "open",
+     "decidedAt": null,
+     "resumedByTraceId": null
+    }
+   ],
+   "passed": true
+  }
+ ]
+}

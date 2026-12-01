@@ -1,0 +1,41 @@
+### Case A1 of the design page, step by step (VS Code REST Client). Run in order against a fresh service.
+@base = http://localhost:8080
+
+### 1 · the first execution starts: nothing stored yet → Found false
+POST {{base}}/corr/retrieve
+Content-Type: application/json
+
+{"businessTransactionId": "xyz", "aiFlowId": "flow-xyz", "currTraceId": "T1"}
+
+### 2 · it hands over to gate G1: store BEFORE creating the task → 201
+POST {{base}}/corr/store
+Content-Type: application/json
+
+{"correlationId": "C1", "businessTransactionId": "xyz", "aiFlowId": "flow-xyz", "gate": "G1", "predecessorTraceId": "T1", "predecessorSpanId": "SA1"}
+
+### 3 · the decision D1 arrives; the next execution retrieves → Found, T1/SA1, firstContinuation true
+POST {{base}}/corr/retrieve
+Content-Type: application/json
+
+{"businessTransactionId": "xyz", "gate": "G1", "decidedAt": "D1", "currTraceId": "T2"}
+
+### 4 · the same callback again → firstContinuation false (do not run twice)
+POST {{base}}/corr/retrieve
+Content-Type: application/json
+
+{"businessTransactionId": "xyz", "gate": "G1", "decidedAt": "D1", "currTraceId": "T2b"}
+
+### 5 · the rows
+GET {{base}}/corr/transactions/xyz
+
+### 6 · this system does not know the transaction id: found by the AI flow (the warning names the stored transaction)
+POST {{base}}/corr/retrieve
+Content-Type: application/json
+
+{"businessTransactionId": "btx-unknown-here", "aiFlowId": "flow-xyz", "currTraceId": "T3"}
+
+### 7 · by the hand-over's own id, wherever its transaction is
+POST {{base}}/corr/retrieve
+Content-Type: application/json
+
+{"correlationId": "C1", "aiFlowId": "flow-xyz", "currTraceId": "T3"}
